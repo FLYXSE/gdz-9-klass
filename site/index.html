@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ГДЗ 9 класс — офлайн</title>
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b5cd8'/%3E%3Ctext x='16' y='23' font-family='system-ui,sans-serif' font-size='16' font-weight='600' fill='%23fff' text-anchor='middle'%3E%D0%93%D0%94%D0%97%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+
+<header class="topbar">
+  <button class="icon-btn burger" id="burger" aria-label="Меню предметов" aria-expanded="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+  </button>
+  <a class="brand" href="#/">
+    <span class="brand-mark">9</span>
+    <span class="brand-text"><b>ГДЗ</b> <i>9 класс</i></span>
+  </a>
+  <div class="search" role="search">
+    <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.5-4.5"/></svg>
+    <input id="q" type="search" placeholder="Номер, раздел или учебник" autocomplete="off"
+           spellcheck="false" aria-label="Поиск">
+    <button class="search-clear" id="qClear" hidden aria-label="Сбросить поиск">×</button>
+  </div>
+  <div class="topbar-actions">
+    <span class="hint-keys" aria-hidden="true"><kbd>←</kbd><kbd>→</kbd> номера · <kbd>/</kbd> поиск</span>
+    <button class="icon-btn" id="theme" aria-label="Светлая или тёмная тема">
+      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>
+      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Предметы">
+    <nav class="subjects" id="subjects"></nav>
+    <div class="sidebar-foot">
+      <div class="stat-line" id="totals"></div>
+      <a class="src" href="https://resheba.top/gdz/9-klass" rel="noopener" target="_blank">Источник: resheba.top</a>
+      <div class="muted tiny" id="generated"></div>
+    </div>
+  </aside>
+
+  <main class="main" id="main" tabindex="-1"></main>
+</div>
+
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Решение крупно">
+  <div class="lightbox-bar">
+    <span id="lbTitle"></span>
+    <span class="lightbox-tools">
+      <button class="icon-btn" data-zoom="out" aria-label="Уменьшить">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+      </button>
+      <button class="icon-btn zoom-reset" data-zoom="reset" aria-label="Размер по экрану">1:1</button>
+      <button class="icon-btn" data-zoom="in" aria-label="Увеличить">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <button class="icon-btn" id="lbClose" aria-label="Закрыть">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </span>
+  </div>
+  <div class="lightbox-stage" id="lbStage"></div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="data/gdz-data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

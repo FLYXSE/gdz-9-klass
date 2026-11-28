@@ -1,0 +1,6 @@
+{
+  "name": "gdz-9-klass-scraper-tests",
+  "private": true,
+  "description": "Дев-зависимости только для офлайн-теста сайта (site.test.js)",
+  "devDependencies": { "jsdom": "^31.0.0" }
+}
