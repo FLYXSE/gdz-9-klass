@@ -45,6 +45,18 @@ async function boot(opts = {}) {
     url: "file://" + SITE + "/index.html",
   });
   const w = dom.window;
+  // В jsdom file:// — opaque origin, и localStorage кидает DOMException, а в реальных
+  // браузерах по file:// хранилище работает. Подменяем на in-memory, чтобы тест шёл
+  // так же, как сайт у пользователя; путь без хранилища отдельно гоняется ниже.
+  try { w.localStorage.getItem("x"); }
+  catch (e) {
+    const mem = new Map();
+    Object.defineProperty(w, "localStorage", { configurable: true, value: {
+      getItem: (k) => (mem.has(String(k)) ? mem.get(String(k)) : null),
+      setItem: (k, v) => { mem.set(String(k), String(v)); },
+      removeItem: (k) => { mem.delete(String(k)); },
+    }});
+  }
   if (opts.noStorage) {
     Object.defineProperty(w, "localStorage", {
       configurable: true,
@@ -206,6 +218,43 @@ const stage = (s) => { STAGE = s; console.log("… " + s); };
   await wait(220);
   ok("поиск по автору на главной", /Кузнецова/.test($(".book-card-authors") ? $(".book-card-authors").textContent : "") ||
      $$(".book-card").length > 0, $$(".book-card").length + "");
+
+  stage("формулы")
+  /* ---- шпаргалка ---- */
+  await go("#/f/formulas");
+  ok("формулы: три раздела", $$(".fx-card").length === 3, $$(".fx-card").length + "");
+  ok("формулы: прогрессии и тяготение на месте",
+     /прогрессия/i.test(d.body.textContent) && /тяготени/i.test(d.body.textContent));
+  ok("формулы: пункт сайдбара активен", $("#navFormulas").classList.contains("is-active"));
+  await go("#/b/algebra-9-klass");
+  ok("формулы: пункт сайдбара не активен на учебнике", !$("#navFormulas").classList.contains("is-active"));
+
+  stage("домашка")
+  /* ---- закладки ---- */
+  await go("#/b/algebra-9-klass/3");
+  ok("домашка: кнопка-звезда на номере", !!$("#hwAdd"));
+  $("#hwAdd").click(); await wait(60);
+  ok("домашка: номер добавлен в хранилище",
+     JSON.parse(w.localStorage.getItem("gdz.homework")).length === 1 &&
+     JSON.parse(w.localStorage.getItem("gdz.homework"))[0].done === false);
+  await go("#/");
+  q.value = ""; q.dispatchEvent(new w.Event("input", { bubbles: true })); await wait(240);
+  ok("домашка: список на главной", $$(".hw-item").length === 1, $$(".hw-item").length + "");
+  const hwCb = $(".hw-item input[type=checkbox]");
+  hwCb.checked = true;
+  hwCb.dispatchEvent(new w.Event("change", { bubbles: true }));
+  await wait(60);
+  ok("домашка: отмечено сделанным", JSON.parse(w.localStorage.getItem("gdz.homework"))[0].done === true);
+  ok("домашка: класс is-done", $(".hw-item").classList.contains("is-done"));
+  $(".hw-del").click(); await wait(120);
+  ok("домашка: удаление из списка", $$(".hw-item").length === 0 &&
+     JSON.parse(w.localStorage.getItem("gdz.homework")).length === 0);
+
+  stage("недавно")
+  /* ---- история ---- */
+  ok("недавно: чипы на главной", $$(".recent-chip").length >= 1, $$(".recent-chip").length + "");
+  $(".recent-chip").click(); await wait(140);
+  ok("недавно: клик открывает номер", !!$(".chip.is-active"));
 
   stage("тема")
   /* ---- тема и память ---- */

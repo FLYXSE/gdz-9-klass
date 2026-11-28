@@ -32,6 +32,48 @@
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   };
 
+  /* домашка: личные закладки номеров + отметка «сделано» */
+  var hwork = {
+    KEY: "gdz.homework",
+    get: function () {
+      var list = store.get(this.KEY, []);
+      return Array.isArray(list) ? list : [];
+    },
+    has: function (bookId, i) {
+      return this.get().some(function (r) { return r.book === bookId && r.i === i; });
+    },
+    toggle: function (bookId, i) {
+      var list = this.get();
+      var rest = list.filter(function (r) { return !(r.book === bookId && r.i === i); });
+      var added = rest.length === list.length;
+      if (added) rest.push({ book: bookId, i: i, done: false });
+      store.set(this.KEY, rest);
+      return added;
+    },
+    remove: function (bookId, i) {
+      store.set(this.KEY, this.get().filter(function (r) { return !(r.book === bookId && r.i === i); }));
+    },
+    setDone: function (bookId, i, done) {
+      store.set(this.KEY, this.get().map(function (r) {
+        return r.book === bookId && r.i === i ? { book: r.book, i: r.i, done: !!done } : r;
+      }));
+    }
+  };
+
+  /* недавно открытые: последние 12 позиций */
+  var recent = {
+    KEY: "gdz.history",
+    get: function () {
+      var list = store.get(this.KEY, []);
+      return Array.isArray(list) ? list : [];
+    },
+    push: function (bookId, i) {
+      var list = this.get().filter(function (r) { return !(r.book === bookId && r.i === i); });
+      list.unshift({ book: bookId, i: i });
+      store.set(this.KEY, list.slice(0, 12));
+    }
+  };
+
   /* ---------- индекс ---------- */
   var books = DATA.books;
   var bookById = {};
@@ -142,6 +184,7 @@
     var p = raw.split("/").filter(Boolean);
     if (!p.length) return { view: "home", sec: null, i: null };
     if (p[0] === "s" && p[1]) return { view: "subject", id: p[1], sec: null, i: null };
+    if (p[0] === "f") return { view: "formulas", sec: null, i: null };
     if (p[0] === "b" && p[1]) {
       var i = p[2] != null && /^\d+$/.test(p[2]) ? Number(p[2]) : null;
       return { view: "book", id: p[1], i: i, sec: sec };
@@ -211,7 +254,7 @@
         '<img src="' + esc(hb.cover) + '" alt="Обложка: ' + esc(bookTitle(hb)) + '" loading="lazy"></a>';
     }).join("");
 
-    out += '<div class="hero"><div class="hero-text"><h1>ГДЗ · 9 класс</h1>' +
+    out += '<div class="hero hero_land"><div class="hero-text"><h1>ГДЗ · 9 класс</h1>' +
       "<p>Все решебники за 9 класс, скачанные и разложенные локально: " +
       "предметы → учебники → главы и параграфы → номера → сканы решений. " +
       "Без рекламы, комментариев, оценок и прочего лишнего — работает без интернета.</p>" +
@@ -219,6 +262,47 @@
       stat(t.subjects, "предметов") + stat(t.books, "учебников") +
       stat(t.answers, "номеров") + stat(t.images, "сканов") +
       '</div></div><div class="hero-covers">' + covers + "</div>" + HERO_LANDSCAPE + "</div>";
+
+    /* домашка */
+    var hw = hwork.get().filter(function (r) {
+      return bookById[r.book] && bookById[r.book]._flat[r.i];
+    });
+    if (hw.length) {
+      var byBook = {};
+      hw.forEach(function (r) { (byBook[r.book] = byBook[r.book] || []).push(r); });
+      out += '<h2 class="block">Домашка</h2><div class="hw">';
+      Object.keys(byBook).forEach(function (bid) {
+        var hb = bookById[bid];
+        out += '<div class="hw-group"><div class="hw-book">' + esc(bookTitle(hb)) + "</div>";
+        byBook[bid].forEach(function (r) {
+          var hrec = hb._flat[r.i];
+          out += '<div class="hw-item' + (r.done ? " is-done" : "") + '">' +
+            '<input type="checkbox" data-hw-book="' + esc(bid) + '" data-hw-i="' + r.i + '"' +
+            (r.done ? " checked" : "") + ' aria-label="Сделано">' +
+            '<a class="hw-num num" href="#/b/' + encodeURIComponent(bid) + "/" + r.i + '">№' + esc(hrec.n) + "</a>" +
+            '<span class="hw-label">' + esc(hrec.label) + "</span>" +
+            '<button class="hw-del" data-hw-book="' + esc(bid) + '" data-hw-i="' + r.i + '" aria-label="Убрать из домашки">' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>' +
+            "</div>";
+        });
+        out += "</div>";
+      });
+      out += "</div>";
+    }
+
+    /* недавно открытые */
+    var recents = recent.get().filter(function (r) {
+      return bookById[r.book] && bookById[r.book]._flat[r.i];
+    }).slice(0, 10);
+    if (recents.length) {
+      out += '<h2 class="block">Недавно</h2><div class="recent">';
+      out += recents.map(function (r) {
+        var rb = bookById[r.book], rrec = rb._flat[r.i];
+        return '<a class="recent-chip" href="#/b/' + encodeURIComponent(r.book) + "/" + r.i + '">' +
+          "<b>№" + esc(rrec.n) + "</b><span>" + esc(shortName(rb)) + "</span></a>";
+      }).join("");
+      out += "</div>";
+    }
 
     out += '<h2 class="block">Предметы</h2><div class="grid grid_subjects">';
     out += DATA.subjects.map(function (s) {
@@ -233,6 +317,19 @@
     }).join("");
     out += "</div>";
     main.innerHTML = out;
+
+    $$(".hw-item input").forEach(function (cb) {
+      cb.addEventListener("change", function () {
+        hwork.setDone(cb.dataset.hwBook, Number(cb.dataset.hwI), cb.checked);
+        cb.closest(".hw-item").classList.toggle("is-done", cb.checked);
+      });
+    });
+    $$(".hw-del").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        hwork.remove(btn.dataset.hwBook, Number(btn.dataset.hwI));
+        renderHome(q);
+      });
+    });
   }
 
   var stat = function (v, label) {
@@ -252,13 +349,73 @@
       "</span></a>";
   }
 
+  /* ---------- шпаргалка формул ---------- */
+  var FX_GROUPS = [
+    { title: "Алгебра", rows: [
+      ["Квадратное уравнение", "ax<sup>2</sup> + bx + c = 0, a ≠ 0", ""],
+      ["Дискриминант и корни", "D = b<sup>2</sup> − 4ac;&nbsp; x<sub>1,2</sub> = (−b ± √D) / 2a",
+       "D &gt; 0 — два корня, D = 0 — один, D &lt; 0 — действительных нет"],
+      ["Теорема Виета", "x<sub>1</sub> + x<sub>2</sub> = −b/a;&nbsp; x<sub>1</sub> · x<sub>2</sub> = c/a",
+       "для приведённого x<sup>2</sup> + px + q = 0: x<sub>1</sub> + x<sub>2</sub> = −p, x<sub>1</sub> · x<sub>2</sub> = q"],
+      ["Свойства степени", "a<sup>m</sup> · a<sup>n</sup> = a<sup>m+n</sup>;&nbsp; a<sup>m</sup> / a<sup>n</sup> = a<sup>m−n</sup>;&nbsp; (a<sup>m</sup>)<sup>n</sup> = a<sup>mn</sup>;&nbsp; a<sup>−n</sup> = 1/a<sup>n</sup>", ""],
+      ["Степень с дробным показателем", "a<sup>m/n</sup> = <sup>n</sup>√(a<sup>m</sup>)&nbsp;&nbsp;(a &gt; 0)", ""],
+      ["Свойства корней", "<sup>n</sup>√(ab) = <sup>n</sup>√a · <sup>n</sup>√b;&nbsp; <sup>n</sup>√(a/b) = <sup>n</sup>√a / <sup>n</sup>√b;&nbsp; (<sup>n</sup>√a)<sup>n</sup> = a", "для a ≥ 0, b ≥ 0"],
+      ["Арифметическая прогрессия", "a<sub>n</sub> = a<sub>1</sub> + (n − 1)d;&nbsp; S<sub>n</sub> = (a<sub>1</sub> + a<sub>n</sub>) · n / 2",
+       "d = a<sub>n+1</sub> − a<sub>n</sub>;&nbsp; a<sub>n</sub> = (a<sub>n−1</sub> + a<sub>n+1</sub>) / 2"],
+      ["Геометрическая прогрессия", "b<sub>n</sub> = b<sub>1</sub> · q<sup>n−1</sup>;&nbsp; S<sub>n</sub> = b<sub>1</sub>(q<sup>n</sup> − 1) / (q − 1)",
+       "при |q| &lt; 1 сумма бесконечной: S = b<sub>1</sub> / (1 − q)"],
+      ["Модуль и неравенства", "|x| = a ⇔ x = ±a;&nbsp; |x| &lt; a ⇔ −a &lt; x &lt; a;&nbsp; |x| &gt; a ⇔ x &lt; −a или x &gt; a", "при a &gt; 0; при умножении неравенства на отрицательное число знак меняется"]
+    ]},
+    { title: "Геометрия", rows: [
+      ["Расстояние между точками", "d = √((x<sub>2</sub> − x<sub>1</sub>)<sup>2</sup> + (y<sub>2</sub> − y<sub>1</sub>)<sup>2</sup>)", ""],
+      ["Середина отрезка", "x = (x<sub>1</sub> + x<sub>2</sub>) / 2;&nbsp; y = (y<sub>1</sub> + y<sub>2</sub>) / 2", ""],
+      ["Вектор и его длина", "a (x; y);&nbsp; |a| = √(x<sup>2</sup> + y<sup>2</sup>)", "координаты: разность координат конца и начала"],
+      ["Скалярное произведение", "a · b = x<sub>1</sub>x<sub>2</sub> + y<sub>1</sub>y<sub>2</sub> = |a| · |b| · cos φ", ""],
+      ["Теорема косинусов", "c<sup>2</sup> = a<sup>2</sup> + b<sup>2</sup> − 2ab · cos γ", ""],
+      ["Теорема синусов", "a / sin α = b / sin β = c / sin γ = 2R", "R — радиус описанной окружности"],
+      ["Углы многоугольника", "сумма углов n-угольника: 180° · (n − 2);&nbsp; угол правильного: 180° · (n − 2) / n", ""],
+      ["Окружность и круг", "C = 2πR;&nbsp; S = πR<sup>2</sup>;&nbsp; дуга: l = πRα / 180°;&nbsp; сектор: S = πR<sup>2</sup>α / 360°", "α — градусная мера дуги"],
+      ["Уравнения на плоскости", "окружность: (x − a)<sup>2</sup> + (y − b)<sup>2</sup> = R<sup>2</sup>;&nbsp; прямая: y = kx + b", ""],
+      ["Площади", "S<sub>△</sub> = ½a·h = ½ab · sin γ;&nbsp; Герон: √(p(p−a)(p−b)(p−c)), p = (a+b+c)/2;&nbsp; параллелограмм: a·h;&nbsp; ромб: ½d<sub>1</sub>d<sub>2</sub>;&nbsp; трапеция: (a+b)/2 · h", ""]
+    ]},
+    { title: "Физика", rows: [
+      ["Равномерное движение", "v = s / t;&nbsp; s = v · t", ""],
+      ["Равноускоренное движение", "a = (v − v<sub>0</sub>) / t;&nbsp; v = v<sub>0</sub> + a·t;&nbsp; s = v<sub>0</sub>t + at<sup>2</sup>/2",
+       "путь без времени: 2a·s = v<sup>2</sup> − v<sub>0</sub><sup>2</sup>"],
+      ["Свободное падение", "g ≈ 9,8 м/с<sup>2</sup>;&nbsp; h = gt<sup>2</sup>/2;&nbsp; v = g·t", "при v<sub>0</sub> = 0"],
+      ["Второй закон Ньютона", "F = m·a", "F — равнодействующая всех сил"],
+      ["Закон всемирного тяготения", "F = G · m<sub>1</sub>m<sub>2</sub> / r<sup>2</sup>;&nbsp; G ≈ 6,67·10<sup>−11</sup> Н·м<sup>2</sup>/кг<sup>2</sup>", ""],
+      ["Импульс", "p = m·v;&nbsp; m<sub>1</sub>v<sub>1</sub> + m<sub>2</sub>v<sub>2</sub> = m<sub>1</sub>v<sub>1</sub>′ + m<sub>2</sub>v<sub>2</sub>′", "сохранение — в замкнутой системе"],
+      ["Работа и мощность", "A = F·s · cos α;&nbsp; N = A / t", ""],
+      ["Энергия", "E<sub>к</sub> = mv<sup>2</sup> / 2;&nbsp; E<sub>п</sub> = mgh;&nbsp; E<sub>п упр</sub> = kx<sup>2</sup> / 2", "в замкнутой системе полная механическая энергия сохраняется"],
+      ["Механические колебания", "T = 2π√(l/g) — математический;&nbsp; T = 2π√(m/k) — пружинный;&nbsp; ν = 1/T", ""],
+      ["Волны", "λ = v·T;&nbsp; v = λ · ν", ""]
+    ]}
+  ];
+
+  function renderFormulas() {
+    var out = '<div class="hero"><div class="hero-text"><h1>Формулы · 9 класс</h1>' +
+      "<p>Справочник: главное из алгебры, геометрии и физики за год — на одной странице. " +
+      "Работает офлайн, можно распечатать.</p></div></div><div class=\"fx\">";
+    FX_GROUPS.forEach(function (g) {
+      out += '<section class="fx-card"><h2 class="fx-title">' + esc(g.title) + "</h2>";
+      g.rows.forEach(function (row) {
+        out += '<div class="fx-row"><span class="fx-name">' + row[0] + "</span>" +
+          '<span class="fx-eq">' + row[1] + (row[2] ? '<span class="fx-note">' + row[2] + "</span>" : "") + "</span></div>";
+      });
+      out += "</section>";
+    });
+    out += "</div>";
+    $("#main").innerHTML = out;
+  }
+
   /* ---------- предмет ---------- */
   function renderSubject(id) {
     var s = subjectById[id];
     var main = $("#main");
     if (!s) { main.innerHTML = '<div class="empty">Предмет не найден.</div>'; return; }
     var bs = s.books.map(function (x) { return bookById[x]; });
-    main.innerHTML = '<div class="hero"><div class="hero-text"><h1><span class="h1-mark">' +
+    main.innerHTML = '<div class="hero hero_land"><div class="hero-text"><h1><span class="h1-mark">' +
       subjectMark(s) + "</span>" + esc(s.name) + " · 9 класс</h1>" +
       "<p>" + bs.length + " " + plural(bs.length, ["учебник", "учебника", "учебников"]) + ", " +
       s.answers + " " + plural(s.answers, ["номер", "номера", "номеров"]) + " со сканами решений.</p></div>" +
@@ -367,6 +524,7 @@
     var rec = flat[idx];
     var prev = flat[idx - 1], next = flat[idx + 1];
     store.set("gdz.last", { book: b.id, i: idx, n: rec.n });
+    recent.push(b.id, idx);
 
     viewer.classList.remove("is-hidden");
     viewer.innerHTML =
@@ -378,6 +536,8 @@
       '<div class="viewer-sub">' + esc(rec.label) + "</div></div>" +
       '<button class="nav-arrow" id="next"' + (next ? "" : " disabled") + ">" +
       (next ? "№" + esc(next.n) + " →" : "—") + "</button>" +
+      '<button class="nav-arrow hw-star' + (hwork.has(b.id, idx) ? " is-in" : "") + '" id="hwAdd" aria-label="В домашку" title="В домашку">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.9 6.3.7-4.7 4.3 1.3 6.1L12 16.9 6.4 20l1.3-6.1L3 9.6l6.3-.7L12 3z"/></svg></button>' +
       '<button class="nav-arrow nav-x" id="closeV" aria-label="Закрыть решение" title="Закрыть (Esc)">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>' +
       "</div>" +
@@ -412,6 +572,11 @@
     if (prev) $("#prev").addEventListener("click", function () { go("#/b/" + encodeURIComponent(b.id) + "/" + prev.i); });
     if (next) $("#next").addEventListener("click", function () { go("#/b/" + encodeURIComponent(b.id) + "/" + next.i); });
     $("#closeV").addEventListener("click", hideViewer);
+    $("#hwAdd").addEventListener("click", function () {
+      var added = hwork.toggle(b.id, idx);
+      this.classList.toggle("is-in", added);
+      toast(added ? "Добавлено в домашку" : "Убрано из домашки");
+    });
     $("#print").addEventListener("click", function () { print(); });
     $("#zoom").addEventListener("click", function () { openLightbox(rec, 0); });
 
@@ -615,12 +780,16 @@
     if (route.view === "book") subjFor = (bookById[route.id] || {}).subject;
     else if (route.view === "subject") subjFor = route.id;
     renderSidebar(subjFor);
+    var fxLink = $("#navFormulas");
+    if (fxLink) fxLink.classList.toggle("is-active", route.view === "formulas");
 
     if (route.view === "book") {
       renderBook(bookById[route.id], route.i, route.sec);
       if (q) { qClear.hidden = false; applyQuery(); }   // фильтр по номеру живёт внутри учебника
     } else if (route.view === "subject") {
       renderSubject(route.id);
+    } else if (route.view === "formulas") {
+      renderFormulas();
     } else {
       renderHome(q);
     }

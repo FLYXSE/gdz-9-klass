@@ -114,7 +114,7 @@ button { font: inherit; color: inherit; }
 
 /* предметные знаки — серифные литеры, как в журнальной вёрстке */
 .subject-mark { font-family: var(--serif); font-weight: 500; color: var(--ink-2); }
-.subject-ico svg, .tile-ico svg, .h1-mark svg, .cover-empty svg, .nav-x svg {
+.subject-ico svg, .tile-ico svg, .h1-mark svg, .cover-empty svg, .nav-x svg, .hw-star svg {
   fill: none; stroke: currentColor; stroke-width: 1.6;
   stroke-linecap: round; stroke-linejoin: round;
 }
@@ -258,7 +258,8 @@ html[data-theme="dark"] #theme .i-moon { display: block; }
   background: var(--paper);
   box-shadow: var(--card-shadow);
 }
-.hero-text { position: relative; z-index: 2; padding-bottom: 132px; }
+.hero-text { position: relative; z-index: 2; }
+.hero_land .hero-text { padding-bottom: 132px; }
 .hero h1 {
   margin: 0 0 10px;
   font: 400 40px/1.1 var(--serif);
@@ -283,8 +284,8 @@ html[data-theme="dark"] #theme .i-moon { display: block; }
 .hero-covers {
   position: relative; z-index: 2;
   display: flex; align-items: center; justify-content: flex-end;
-  padding: 12px 8px 84px 0;
 }
+.hero_land .hero-covers { padding: 12px 8px 84px 0; }
 .hero-cover {
   display: block; flex: 0 0 auto; margin-left: -14px;
   transition: transform .15s ease;
@@ -335,6 +336,65 @@ h2.block::after { content: ""; flex: 1; height: 1px; background: var(--mist); }
 }
 .tile-name { font: 400 18px/1.3 var(--serif); letter-spacing: -.01em; color: var(--ink); }
 .tile-meta { color: var(--body); font-size: 13px; font-variant-numeric: tabular-nums; }
+
+/* ---------- домашка и недавние ---------- */
+
+.hw { display: grid; gap: 14px; }
+.hw-group { border: 1px solid var(--mist); border-radius: var(--radius); background: var(--paper); padding: 4px 0 6px; }
+.hw-book { font: 400 16px/1.3 var(--serif); letter-spacing: -.01em; padding: 12px 18px 8px; color: var(--ink); }
+.hw-item { display: flex; align-items: center; gap: 10px; padding: 7px 18px; border-top: 1px solid var(--mist); }
+.hw-item input[type="checkbox"] {
+  appearance: none; flex: 0 0 18px; width: 18px; height: 18px;
+  border: 1px solid var(--mist-strong); border-radius: 5px;
+  background: var(--paper); cursor: pointer; color: var(--canvas);
+  display: grid; place-items: center; margin: 0;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.hw-item input[type="checkbox"]:hover { border-color: var(--fog); }
+.hw-item input[type="checkbox"]:checked { background: var(--dusk); border-color: var(--dusk); }
+.hw-item input[type="checkbox"]:checked::after {
+  content: ""; width: 9px; height: 5px;
+  border-left: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg) translate(0, -1px);
+}
+html[data-theme="dark"] .hw-item input[type="checkbox"]:checked { background: var(--ink); border-color: var(--ink); color: var(--dusk); }
+.hw-num { font-weight: 500; white-space: nowrap; }
+.hw-label { flex: 1; min-width: 0; color: var(--body); font-size: 13px; }
+.hw-item.is-done .hw-num, .hw-item.is-done .hw-label { color: var(--fog); text-decoration: line-through; }
+.hw-del {
+  flex: 0 0 26px; width: 26px; height: 26px; padding: 0;
+  display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: transparent;
+  color: var(--fog); cursor: pointer;
+  transition: color .15s ease, background-color .15s ease;
+}
+.hw-del:hover { color: var(--ash); background: var(--linen); }
+.hw-del svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+
+.recent { display: flex; flex-wrap: wrap; gap: 6px; }
+.recent-chip {
+  display: inline-flex; align-items: baseline; gap: 6px;
+  padding: 7px 12px; border: 1px solid var(--mist); border-radius: var(--radius-sm);
+  background: var(--paper); color: var(--ink-2); font-size: 13px;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.recent-chip b { font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+.recent-chip span { color: var(--body); font-size: 12px; }
+.recent-chip:hover { border-color: var(--mist-strong); background: var(--linen); text-decoration: none; }
+
+/* ---------- шпаргалка формул ---------- */
+
+.fx { display: grid; gap: 20px; }
+.fx-card { border: 1px solid var(--mist); border-radius: var(--radius); background: var(--paper); padding: 6px 24px 14px; }
+.fx-title { font: 400 22px/1.2 var(--serif); letter-spacing: -.02em; color: var(--ink); margin: 16px 0 8px; }
+.fx-row { display: grid; grid-template-columns: minmax(190px, 250px) minmax(0, 1fr); gap: 16px; padding: 11px 0; border-top: 1px solid var(--mist); }
+.fx-name { color: var(--ash); font-size: 13.5px; font-weight: 500; padding-top: 3px; }
+.fx-eq { font: 400 16px/1.7 var(--serif); color: var(--ink); }
+.fx-eq sub, .fx-eq sup { font-size: 68%; }
+.fx-note { display: block; font: 400 12px/1.5 var(--sans); color: var(--body); margin-top: 3px; }
+@media (max-width: 640px) { .fx-row { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+
+.subject-fx { margin-top: 10px; }
 
 /* ---------- book card ---------- */
 
@@ -484,6 +544,10 @@ h2.block::after { content: ""; flex: 1; height: 1px; background: var(--mist); }
 .nav-arrow:hover:not(:disabled) { border-color: var(--signal); color: var(--link); }
 .nav-arrow:disabled { opacity: .35; cursor: not-allowed; }
 .nav-arrow.nav-x { padding: 0; }
+.hw-star svg { width: 15px; height: 15px; }
+.hw-star.is-in { background: var(--dusk); border-color: var(--dusk); color: var(--canvas); }
+.hw-star.is-in svg path { fill: currentColor; }
+html[data-theme="dark"] .hw-star.is-in { background: var(--ink); border-color: var(--ink); color: var(--dusk); }
 
 .viewer-body { overflow: auto; padding: 16px; scrollbar-width: thin; background: var(--linen); }
 .sheet + .sheet { margin-top: 16px; }
@@ -537,9 +601,9 @@ h2.block::after { content: ""; flex: 1; height: 1px; background: var(--mist); }
 
 @media (max-width: 960px) {
   .hero { grid-template-columns: minmax(0, 1fr); padding: 28px 24px 0; }
-  .hero-text { padding-bottom: 96px; }
+  .hero_land .hero-text { padding-bottom: 96px; }
   .hero h1 { font-size: 27px; }
-  .hero-covers { justify-content: flex-start; padding: 0 0 84px; }
+  .hero_land .hero-covers { justify-content: flex-start; padding: 0 0 84px; }
   .hero-cover { margin-left: -12px; }
   .hero-cover:nth-child(n+4) { display: none; }
   .hero-cover:first-child { margin-left: 0; }
