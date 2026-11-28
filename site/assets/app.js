@@ -73,8 +73,36 @@
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 14 2.5-6 2.5 6c-.8.6-1.6.9-2.5.9s-1.7-.3-2.5-.9Z"/><path d="m14 14 2.5-6 2.5 6c-.8.6-1.6.9-2.5.9s-1.7-.3-2.5-.9Z"/><path d="M12 4v16M7 20h10M3.5 7H6c1.5 0 4-1 6-2 2 1 4.5 2 6 2h2.5"/></svg>'
   };
   var subjectMark = function (s) {
-    return SUBJECT_ICONS[s.id] || '<span class="mark-text">' + esc(s.icon) + "</span>";
+    return SUBJECT_ICONS[s.id] || '<span class="subject-mark">' + esc(s.icon) + "</span>";
   };
+
+  /* живописный ночной ландшафт для hero — луна над городом, луг с цветами */
+  var HERO_LANDSCAPE =
+    '<div class="hero-land" aria-hidden="true">' +
+    '<svg viewBox="0 0 1200 120" preserveAspectRatio="xMidYMax slice">' +
+    '<defs><linearGradient id="hl-sky" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="#0081c0"/><stop offset="1" stop-color="#1f1f29"/>' +
+    "</linearGradient></defs>" +
+    '<rect width="1200" height="120" fill="url(#hl-sky)"/>' +
+    '<circle cx="880" cy="34" r="30" fill="#fefffc" opacity=".12"/>' +
+    '<circle cx="880" cy="34" r="20" fill="#fefffc" opacity=".85"/>' +
+    '<path d="M0 74 L40 74 44 66 78 66 82 74 120 74 124 60 130 60 130 74 170 74 ' +
+    "176 58 200 58 204 74 250 74 254 64 262 58 270 64 274 74 330 74 336 62 356 62 362 74 " +
+    "420 74 424 60 448 60 452 74 520 74 526 56 546 56 552 74 600 74 604 66 612 66 616 74 " +
+    "680 74 686 58 706 58 712 74 760 74 764 64 772 64 776 74 840 74 846 60 866 60 872 74 " +
+    "930 74 934 66 942 66 946 74 1000 74 1004 58 1024 58 1030 74 1090 74 1094 64 1102 64 1106 74 " +
+    "1150 74 1156 60 1164 60 1168 74 1200 74 1200 120 0 120 Z\" fill=\"#282834\" opacity=\".55\"/>" +
+    '<path d="M0 96 L60 96 66 84 84 84 90 96 130 96 136 78 152 78 158 96 210 96 216 86 228 86 234 96 ' +
+    "300 96 306 80 318 72 330 80 336 96 400 96 406 84 424 84 430 96 500 96 508 78 522 78 528 96 " +
+    "600 96 606 86 620 86 626 96 700 96 706 80 722 80 728 96 800 96 806 84 824 84 830 96 " +
+    "900 96 906 78 918 78 924 96 990 96 996 86 1010 86 1016 96 1080 96 1086 80 1098 80 1104 96 " +
+    "1160 96 1166 86 1178 86 1184 96 1200 96 1200 120 0 120 Z\" fill=\"#1f1f29\" opacity=\".92\"/>" +
+    '<path d="M0 112 Q150 106 300 112 T600 112 T900 112 T1200 112 L1200 120 0 120 Z" fill="#141420"/>' +
+    '<g fill="#41a1cf"><circle cx="180" cy="113" r="2"/><circle cx="420" cy="115" r="2"/>' +
+    '<circle cx="660" cy="112" r="2"/><circle cx="900" cy="115" r="2"/><circle cx="1110" cy="113" r="2"/></g>' +
+    '<g fill="#fefffc" opacity=".8"><circle cx="90" cy="115" r="1.6"/><circle cx="330" cy="113" r="1.6"/>' +
+    '<circle cx="540" cy="116" r="1.6"/><circle cx="780" cy="113" r="1.6"/><circle cx="1010" cy="115" r="1.6"/></g>' +
+    "</svg></div>";
 
   /* обложки для «полки» на главной */
   var HERO_BOOKS = ["anglijskij-jazyk-9-klass", "fizika-9-klass", "himija-9-klass",
@@ -196,7 +224,7 @@
       '<div class="hero-stats">' +
       stat(t.subjects, "предметов") + stat(t.books, "учебников") +
       stat(t.answers, "номеров") + stat(t.images, "сканов") +
-      '</div></div><div class="hero-covers">' + covers + "</div></div>";
+      '</div></div><div class="hero-covers">' + covers + "</div>" + HERO_LANDSCAPE + "</div>";
 
     out += '<h2 class="block">Предметы</h2><div class="grid grid_subjects">';
     out += DATA.subjects.map(function (s) {
@@ -239,7 +267,8 @@
     main.innerHTML = '<div class="hero"><div class="hero-text"><h1><span class="h1-mark">' +
       subjectMark(s) + "</span>" + esc(s.name) + " · 9 класс</h1>" +
       "<p>" + bs.length + " " + plural(bs.length, ["учебник", "учебника", "учебников"]) + ", " +
-      s.answers + " " + plural(s.answers, ["номер", "номера", "номеров"]) + " со сканами решений.</p></div></div>" +
+      s.answers + " " + plural(s.answers, ["номер", "номера", "номеров"]) + " со сканами решений.</p></div>" +
+      HERO_LANDSCAPE + "</div>" +
       '<div class="grid grid_books">' + bs.map(bookCard).join("") + "</div>";
   }
 
