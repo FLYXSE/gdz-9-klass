@@ -70,7 +70,7 @@ const stage = (s) => { STAGE = s; console.log("… " + s); };
   ok("данные прочитаны", !!w.GDZ_DATA);
   ok("сайдбар: все предметы", $$("#subjects .subject").length === DATA.subjects.length,
      $$("#subjects .subject").length + " vs " + DATA.subjects.length);
-  ok("главная: счётчики в шапке", /6249/.test($("#totals").textContent));
+  ok("главная: счётчики в hero", !!$(".hero-stats") && /6249/.test($(".hero-stats").textContent));
   ok("главная: плитки предметов", $$(".grid_subjects .tile").length === DATA.subjects.length);
 
   stage("предмет")

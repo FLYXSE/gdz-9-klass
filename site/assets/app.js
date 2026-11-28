@@ -175,12 +175,6 @@
         '<span class="subject-count num">' + s.answers + "</span></a>";
     }).join("");
     $("#subjects").innerHTML = html;
-
-    var t = DATA.meta.totals;
-    $("#totals").innerHTML = "<b>" + t.answers + "</b> " + plural(t.answers, ["номер", "номера", "номеров"]) +
-      " · <b>" + t.images + "</b> " + plural(t.images, ["скан", "скана", "сканов"]) +
-      " · <b>" + t.books + "</b> " + plural(t.books, ["учебник", "учебника", "учебников"]);
-    $("#generated").textContent = "собрано " + DATA.meta.generated;
   }
 
   /* ---------- дом ---------- */

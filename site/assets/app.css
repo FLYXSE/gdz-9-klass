@@ -244,11 +244,6 @@ html[data-theme="dark"] #theme .i-moon { display: block; }
 .subject.is-active .subject-name { font-weight: 500; color: var(--ink); }
 .subject-count { color: var(--fog); font-size: 12px; font-variant-numeric: tabular-nums; }
 
-.sidebar-foot { margin-top: auto; padding: 12px 10px 0; border-top: 1px solid var(--mist); display: grid; gap: 4px; }
-.stat-line { font-size: 12px; color: var(--body); }
-.stat-line b { color: var(--ash); font-weight: 500; font-variant-numeric: tabular-nums; }
-.src { font-size: 12px; }
-
 .main { padding: 20px 8px 96px 20px; min-width: 0; min-height: 70vh; }
 
 /* ---------- home ---------- */
